@@ -105,14 +105,23 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [])
 
-  if (!ds) return <Splash />
-  if (!ds.settings.onboardingDone) return <Onboarding onDone={() => setUnlocked(true)} />
-  if (ds.settings.lockEnabled && ds.settings.pinHash && !unlocked) return <LockScreen settings={ds.settings} onUnlock={() => setUnlocked(true)} />
+  let content
+  if (!ds) content = <Splash />
+  else if (!ds.settings.onboardingDone) content = <Onboarding onDone={() => setUnlocked(true)} />
+  else if (ds.settings.lockEnabled && ds.settings.pinHash && !unlocked) content = <LockScreen settings={ds.settings} onUnlock={() => setUnlocked(true)} />
+  else
+    content = (
+      <AppProvider ds={ds} today={today}>
+        <Shell />
+      </AppProvider>
+    )
 
+  // El service worker se registra desde el primer momento, para que funcione sin internet aunque no hayas terminado la bienvenida
   return (
-    <AppProvider ds={ds} today={today}>
-      <Shell />
-    </AppProvider>
+    <>
+      {content}
+      <UpdatePrompt />
+    </>
   )
 }
 
@@ -197,7 +206,6 @@ function Shell() {
       <SheetHost />
       <ToastHost />
       <Confetti />
-      <UpdatePrompt />
     </div>
   )
 }
